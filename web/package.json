@@ -9,7 +9,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@quotagate/sdk": "*",
     "lucide-react": "^0.468.0",
     "next": "^15.1.4",
     "react": "^19.0.0",
