@@ -1,0 +1,14 @@
+{
+  "name": "quotagate-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/sdk",
+    "web"
+  ],
+  "scripts": {
+    "prove:live": "node scripts/prove-live.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.21.54"
+  }
+}

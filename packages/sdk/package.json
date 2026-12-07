@@ -1,0 +1,23 @@
+{
+  "name": "@quotagate/sdk",
+  "version": "1.0.0",
+  "description": "Reusable gasless sponsorship policy engine SDK for Pharos Atlantic Testnet",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "viem": "^2.21.54"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

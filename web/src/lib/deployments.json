@@ -1,0 +1,80 @@
+{
+  "network": {
+    "name": "Pharos Atlantic Testnet",
+    "chainId": 688689,
+    "rpcUrl": "https://atlantic.dplabs-internal.com",
+    "explorerUrl": "https://atlantic.pharosscan.xyz"
+  },
+  "contracts": {
+    "QuotaGateSponsor": {
+      "address": "0x817319F5dA8C69718Bf754a1E10afE57D1259dcb",
+      "deployTxHash": "0xd5be4df49087ba78ad4261c3ee8ac7a9233ba83d5258d3551dc7a1fade7ff6d9",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/address/0x817319F5dA8C69718Bf754a1E10afE57D1259dcb"
+    },
+    "RealFiReceiptVault": {
+      "address": "0x97c065459793BEEf93236e1A08B78394F491D2D5",
+      "deployTxHash": "0x5887278c6e167b05b4b70f39616d9a6d8047a2756a19d13374466c0059a29673",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/address/0x97c065459793BEEf93236e1A08B78394F491D2D5"
+    }
+  },
+  "defaultPolicyId": "1",
+  "defaultPolicyTxHash": "0x41041902064db07b41e77c991461dfbca69fd29b3d3ac9b1b82a5093be81f437",
+  "relayerAddress": "0xE4220c4b71877bb94EB173f467ef5c5557017085",
+  "proofs": {
+    "demoUserAddress": "0xa17BF867ae49D80fA133D6C8A85fF31F65d6ea2c",
+    "demoUserBalanceWei": "0",
+    "sessionKeyAddress": "0x0ADE885f384f382c78fa29439285c54F5a53D83e",
+    "activateSessionTxHash": "0xaff0642fffce930232301ee784a193e565a8892b151e67316d6773468a18f13d",
+    "sponsoredTxs": [
+      {
+        "label": "Gasless x402 Signal Receipt #1",
+        "txHash": "0x22fb753afc9f65f80d1978d86dffa132d4d53b4360d5e4d497f383214e188691",
+        "gasLimit": "250000",
+        "gasSent": "472754"
+      },
+      {
+        "label": "Gasless Action Badge Claim",
+        "txHash": "0x54d31329cda38cd56a29dbd30c80b0c6603bcfbeb97fea557aa6fae0e32f1852",
+        "gasLimit": "200000",
+        "gasSent": "190501"
+      },
+      {
+        "label": "Gasless x402 Signal Receipt #2",
+        "txHash": "0x2184946aa8e28bf0746dd0781d7b315ce8df72150214461ff04cb54c02311fd0",
+        "gasLimit": "250000",
+        "gasSent": "345541"
+      }
+    ],
+    "quotaAfter3Calls": {
+      "txUsed": "3",
+      "txLimit": "3",
+      "gasUsed": "700000",
+      "gasLimit": "900000",
+      "actionScoreOnVault": "10"
+    },
+    "txQuotaExceededProof": {
+      "errorName": "TxQuotaExceeded",
+      "args": [
+        "1",
+        "0xa17BF867ae49D80fA133D6C8A85fF31F65d6ea2c",
+        3,
+        3
+      ],
+      "raw": "0x181c030f0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a17bf867ae49d80fa133d6c8a85ff31f65d6ea2c00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003",
+      "forcedTx": {
+        "hash": "0xfd6886bcbcba1d235feabedf3729891c443f2f5e68fa5d92e82121f30ab78913",
+        "status": "reverted"
+      }
+    },
+    "targetNotAllowedProof": {
+      "errorName": "TargetNotAllowed",
+      "args": [
+        "1",
+        "0x97c065459793BEEf93236e1A08B78394F491D2D5",
+        "0xb7c7329d"
+      ],
+      "raw": "0xe496878b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000097c065459793beef93236e1a08b78394f491d2d5b7c7329d00000000000000000000000000000000000000000000000000000000"
+    },
+    "timestamp": "2026-12-07T03:24:03.364Z"
+  }
+}

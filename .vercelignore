@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+contracts/broadcast/
+contracts/cache/
+contracts/out/
+node_modules/
+**/node_modules/
+.git/
