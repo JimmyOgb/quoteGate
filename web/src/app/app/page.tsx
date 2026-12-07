@@ -22,6 +22,7 @@ import {
   ExternalLink,
   Flame,
   KeyRound,
+  Loader2,
   PlusCircle,
   RefreshCw,
   ShieldAlert,
@@ -80,11 +81,13 @@ export default function AppWorkspacePage() {
   const [sessionAccount, setSessionAccount] = useState<PrivateKeyAccount | null>(null);
   const [quota, setQuota] = useState<QuotaState | null>(null);
   const [actionScore, setActionScore] = useState<string>("0");
+  const [syncingQuota, setSyncingQuota] = useState(false);
 
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [revertProof, setRevertProof] = useState<RevertProof | null>(null);
   const [logs, setLogs] = useState<TxLog[]>([]);
+  const [copiedUser, setCopiedUser] = useState(false);
 
   // Policy Builder state
   const [builderWallet, setBuilderWallet] = useState<Address | null>(null);
@@ -112,6 +115,7 @@ export default function AppWorkspacePage() {
 
   const refreshChainState = useCallback(async () => {
     if (!activeUserAddress) return;
+    setSyncingQuota(true);
     try {
       const client = getPublicClient();
       const pid = BigInt(policyIdInput || "1");
@@ -144,6 +148,8 @@ export default function AppWorkspacePage() {
       setActionScore(score.toString());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to read live chain state");
+    } finally {
+      setSyncingQuota(false);
     }
   }, [activeUserAddress, policyIdInput]);
 
@@ -174,7 +180,7 @@ export default function AppWorkspacePage() {
       }
     ).ethereum;
     if (!eth) {
-      const msg = "No injected EVM wallet found. Use the 0-Gas Ephemeral Session instead.";
+      const msg = "No injected EVM wallet found. Use the built-in 0-Gas Ephemeral Session instead.";
       if (forBuilder) setBuilderError(msg);
       else setError(msg);
       return;
@@ -489,7 +495,7 @@ export default function AppWorkspacePage() {
           label: "Claim Action Badge (Gasless)",
           txHash: json.txHash,
           status: "success",
-          detail: `gasSent ${json.gasSent}`,
+          detail: `gasSent ${Number(json.gasSent).toLocaleString()}`,
         },
         ...prev,
       ]);
@@ -509,7 +515,6 @@ export default function AppWorkspacePage() {
     try {
       const activeSession = sessionAccount ?? (await activateSessionForUser());
 
-      // Read live quota to see how many calls remain before breaching txLimit
       const client = getPublicClient();
       const pid = BigInt(policyIdInput || "1");
       const q = await client.readContract({
@@ -536,7 +541,6 @@ export default function AppWorkspacePage() {
         ]);
       }
 
-      // Now fire the breach call past the cap with bypassPreflight: true
       const breach = await executeBadgeCall(activeSession, true);
       if (breach.ok) {
         throw new Error("Expected TxQuotaExceeded revert, but call succeeded");
@@ -704,7 +708,7 @@ export default function AppWorkspacePage() {
 
 const client = new QuotaGateClient({
   sponsorAddress: "${SPONSOR_ADDRESS}",
-  relayerBaseUrl: typeof window !== "undefined" ? window.location.origin : "https://quotagate.vercel.app",
+  relayerBaseUrl: typeof window !== "undefined" ? window.location.origin : "https://quotagate-nu.vercel.app",
 });
 
 // 1. One-time activation (1 EIP-712 sig, 0 user gas)
@@ -723,6 +727,7 @@ const { txHash, quota } = await client.executeGasless({
     quota && BigInt(quota.gasLimit) > 0n
       ? Math.min(100, Number((BigInt(quota.gasUsed) * 100n) / BigInt(quota.gasLimit)))
       : 0;
+  const quotaFull = Boolean(quota && quota.txLimit > 0 && quota.txUsed >= quota.txLimit);
 
   return (
     <div className="space-y-6 pb-12">
@@ -733,16 +738,17 @@ const { txHash, quota } = await client.executeGasless({
             Live Gasless Workspace
           </h1>
           <p className="text-sm text-slate-400">
-            Preloaded 0-PHRS ephemeral session on Pharos Atlantic Testnet. No wallet required.
+            Preloaded 0-PHRS ephemeral session on Pharos Atlantic Testnet. Connect an external
+            wallet optionally.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0b101b] p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0b101b] p-1">
           <button
             onClick={() => setActiveTab("demo")}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
               activeTab === "demo"
-                ? "bg-emerald-500 text-slate-950 font-semibold"
+                ? "bg-emerald-500 font-semibold text-slate-950"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -753,7 +759,7 @@ const { txHash, quota } = await client.executeGasless({
             onClick={() => setActiveTab("builder")}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
               activeTab === "builder"
-                ? "bg-emerald-500 text-slate-950 font-semibold"
+                ? "bg-emerald-500 font-semibold text-slate-950"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -765,25 +771,42 @@ const { txHash, quota } = await client.executeGasless({
 
       {activeTab === "demo" ? (
         <>
-          {/* Preloaded 0-Gas Ephemeral User Bar */}
+          {/* Preloaded 0-Gas Ephemeral User Bar + Optional External Wallet Connect */}
           <section className="rounded-xl border border-slate-800 bg-[#0b101b] p-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     {ephemeralUser ? "0-Gas Ephemeral Session Ready" : "External Wallet Connected"}
                   </span>
-                  <span className="rounded border border-slate-800 bg-slate-950 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                  <span className="rounded border border-slate-800 bg-[#06090f] px-2 py-0.5 font-mono text-[11px] text-slate-300">
                     Policy #{policyIdInput}
                   </span>
                 </div>
                 {activeUserAddress ? (
-                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
-                    <span className="text-slate-200">{activeUserAddress}</span>
-                    <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(activeUserAddress);
+                        setCopiedUser(true);
+                        setTimeout(() => setCopiedUser(false), 1500);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded border border-slate-800 bg-[#06090f] px-2.5 py-1 text-slate-200 transition hover:border-slate-700"
+                      title="Copy user address"
+                    >
+                      <span>{activeUserAddress}</span>
+                      {copiedUser ? (
+                        <Check className="h-3 w-3 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3 w-3 text-slate-500" />
+                      )}
+                    </button>
+                    <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-emerald-300">
                       {userBalance} PHRS
                     </span>
-                    <span className="rounded border border-slate-800 bg-slate-950 px-2 py-0.5 text-slate-300">
+                    <span className="rounded border border-slate-800 bg-[#06090f] px-2 py-1 text-slate-300">
                       Vault Score: {actionScore}
                     </span>
                   </div>
@@ -796,7 +819,7 @@ const { txHash, quota } = await client.executeGasless({
                 <button
                   onClick={resetEphemeralUser}
                   disabled={busy !== null}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
                 >
                   <KeyRound className="h-3.5 w-3.5 text-emerald-400" />
                   New 0-Gas User
@@ -804,10 +827,10 @@ const { txHash, quota } = await client.executeGasless({
                 <button
                   onClick={() => connectExternalWallet(false)}
                   disabled={busy !== null}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#06090f] px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:text-white disabled:opacity-50"
                 >
-                  <Wallet className="h-3.5 w-3.5" />
-                  Connect Wallet
+                  <Wallet className="h-3.5 w-3.5 text-slate-400" />
+                  Connect External Wallet
                 </button>
               </div>
             </div>
@@ -826,7 +849,8 @@ const { txHash, quota } = await client.executeGasless({
                     disabled={!activeUserAddress || busy !== null}
                     className="flex items-center justify-between rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-left text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25 disabled:opacity-40"
                   >
-                    <span>
+                    <span className="inline-flex items-center gap-2">
+                      {busy === "activate" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       {busy === "activate"
                         ? "Broadcasting activateSession..."
                         : sessionAccount
@@ -845,7 +869,11 @@ const { txHash, quota } = await client.executeGasless({
                       className="flex flex-col gap-1 rounded-lg bg-slate-100 px-4 py-3 text-left text-xs font-semibold text-slate-950 transition hover:bg-white disabled:opacity-40"
                     >
                       <span className="inline-flex items-center gap-1.5">
-                        <Zap className="h-3.5 w-3.5" />
+                        {busy === "x402" ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Zap className="h-3.5 w-3.5" />
+                        )}
                         {busy === "x402"
                           ? "Settling x402..."
                           : "2. Record x402 Signal Receipt"}
@@ -860,7 +888,8 @@ const { txHash, quota } = await client.executeGasless({
                       disabled={!sessionAccount || busy !== null}
                       className="flex flex-col gap-1 rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-left text-xs font-semibold text-white transition hover:bg-slate-700 disabled:opacity-40"
                     >
-                      <span>
+                      <span className="inline-flex items-center gap-1.5">
+                        {busy === "badge" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                         {busy === "badge" ? "Claiming..." : "3. Claim Action Badge (Gasless)"}
                       </span>
                       <span className="font-mono text-[10px] font-normal text-slate-400">
@@ -885,7 +914,8 @@ const { txHash, quota } = await client.executeGasless({
                     disabled={!activeUserAddress || busy !== null}
                     className="flex flex-col gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-left text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20 disabled:opacity-40"
                   >
-                    <span>
+                    <span className="inline-flex items-center gap-1.5">
+                      {busy === "breach" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       {busy === "breach"
                         ? "Filling & Breaching Quota..."
                         : "Trigger Quota Breach"}
@@ -900,7 +930,8 @@ const { txHash, quota } = await client.executeGasless({
                     disabled={!activeUserAddress || busy !== null}
                     className="flex flex-col gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-left text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-40"
                   >
-                    <span>
+                    <span className="inline-flex items-center gap-1.5">
+                      {busy === "restricted" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       {busy === "restricted"
                         ? "Testing Restricted Call..."
                         : "Call Restricted Function"}
@@ -920,16 +951,22 @@ const { txHash, quota } = await client.executeGasless({
               )}
 
               {revertProof && (
-                <div className="rounded-lg border border-rose-500/40 bg-slate-950 p-3.5 font-mono text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-rose-400">
-                    <ShieldAlert className="h-4 w-4" />
-                    On-Chain Revert Captured: {revertProof.title}
+                <div className="rounded-lg border border-rose-500/40 bg-[#06090f] p-4 font-mono text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-semibold text-rose-400">
+                      <ShieldAlert className="h-4 w-4 shrink-0" />
+                      On-Chain Revert Captured
+                    </div>
+                    <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] text-rose-300">
+                      REVERTED AS EXPECTED
+                    </span>
                   </div>
-                  <div className="mt-1.5 text-amber-300">
+                  <div className="mt-2 text-slate-300">{revertProof.title}</div>
+                  <div className="mt-1.5 rounded border border-slate-800 bg-[#0b101b] px-2.5 py-1.5 text-amber-300">
                     {revertProof.decodedError}({revertProof.args.join(", ")})
                   </div>
                   {revertProof.raw && (
-                    <div className="mt-1 break-all text-[11px] text-slate-500">
+                    <div className="mt-1.5 break-all text-[11px] text-slate-500">
                       Raw Error: {revertProof.raw}
                     </div>
                   )}
@@ -938,9 +975,10 @@ const { txHash, quota } = await client.executeGasless({
                       href={`${PHAROS_EXPLORER_URL}/tx/${revertProof.revertedTxHash}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-emerald-400 hover:underline"
+                      className="mt-2.5 inline-flex items-center gap-1 text-emerald-400 hover:underline"
                     >
-                      Reverted Tx: {revertProof.revertedTxHash}
+                      View Reverted Tx on PharosScan: {revertProof.revertedTxHash.slice(0, 14)}...
+                      {revertProof.revertedTxHash.slice(-8)}
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
@@ -948,38 +986,54 @@ const { txHash, quota } = await client.executeGasless({
               )}
             </section>
 
-            {/* Right: Live On-Chain Quota Meter */}
+            {/* Right: Prominent Live On-Chain Quota Meter */}
             <section className="space-y-4 rounded-xl border border-slate-800 bg-[#0b101b] p-5 lg:col-span-5">
               <div className="flex items-center justify-between">
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Live On-Chain Quota Meter
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+                    Live On-Chain Quota Meter
+                  </span>
+                  {quota && (
+                    <span
+                      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${
+                        quotaFull
+                          ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                          : quota.active
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                          : "border-slate-700 bg-slate-800 text-slate-400"
+                      }`}
+                    >
+                      {quotaFull ? "QUOTA FULL" : quota.active ? "ACTIVE" : "INACTIVE"}
+                    </span>
+                  )}
                 </div>
                 <button
                   onClick={refreshChainState}
-                  className="text-slate-400 hover:text-white"
+                  disabled={syncingQuota}
+                  className="rounded border border-slate-800 bg-[#06090f] p-1.5 text-slate-400 transition hover:text-white disabled:opacity-50"
                   title="Refresh from Atlantic RPC"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncingQuota ? "animate-spin" : ""}`} />
                 </button>
               </div>
 
               {quota ? (
-                <div className="space-y-4">
+                <div className="space-y-4 rounded-lg border border-slate-800/90 bg-[#06090f] p-4">
                   <div>
-                    <div className="mb-1.5 flex justify-between font-mono text-xs">
+                    <div className="mb-2 flex items-baseline justify-between font-mono text-xs tabular-nums">
                       <span className="text-slate-400">Epoch Transactions</span>
                       <span
-                        className={
-                          quota.txUsed >= quota.txLimit ? "text-amber-300 font-semibold" : "text-white"
-                        }
+                        className={`text-sm font-bold ${
+                          quotaFull ? "text-amber-300" : "text-white"
+                        }`}
                       >
                         {quota.txUsed} / {quota.txLimit}
                       </span>
                     </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-3 overflow-hidden rounded-full bg-slate-800/90">
                       <div
-                        className={`h-full transition-all ${
-                          quota.txUsed >= quota.txLimit ? "bg-amber-400" : "bg-emerald-500"
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          quotaFull ? "bg-amber-400" : "bg-emerald-500"
                         }`}
                         style={{ width: `${txPct}%` }}
                       />
@@ -987,30 +1041,30 @@ const { txHash, quota } = await client.executeGasless({
                   </div>
 
                   <div>
-                    <div className="mb-1.5 flex justify-between font-mono text-xs">
+                    <div className="mb-2 flex items-baseline justify-between font-mono text-xs tabular-nums">
                       <span className="text-slate-400">Epoch Gas Budget (gas_limit)</span>
-                      <span className="text-white">
+                      <span className="text-sm font-bold text-white">
                         {Number(quota.gasUsed).toLocaleString()} /{" "}
                         {Number(quota.gasLimit).toLocaleString()}
                       </span>
                     </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-3 overflow-hidden rounded-full bg-slate-800/90">
                       <div
-                        className="h-full bg-sky-500 transition-all"
+                        className="h-full rounded-full bg-sky-500 transition-all duration-300"
                         style={{ width: `${gasPct}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-slate-800 bg-slate-950/70 p-3 font-mono text-[11px]">
+                  <div className="grid grid-cols-2 gap-2.5 border-t border-slate-800/80 pt-3 font-mono text-[11px] tabular-nums">
                     <div>
-                      <span className="text-slate-500">Session Active:</span>{" "}
+                      <span className="text-slate-500">Session: </span>
                       <span className={quota.active ? "text-emerald-400" : "text-slate-400"}>
-                        {quota.active ? "YES" : "NO"}
+                        {quota.active ? "ACTIVE" : "NONE"}
                       </span>
                     </div>
-                    <div>
-                      <span className="text-slate-500">On-Chain Nonce:</span>{" "}
+                    <div className="text-right">
+                      <span className="text-slate-500">Nonce: </span>
                       <span className="text-white">{quota.nonce}</span>
                     </div>
                   </div>
@@ -1027,31 +1081,30 @@ const { txHash, quota } = await client.executeGasless({
                   Live Session Ledger
                 </div>
                 {logs.length === 0 ? (
-                  <div className="mt-2 text-xs text-slate-500">
-                    Click &ldquo;1. Activate Once (0-Gas User)&rdquo; to broadcast your first live tx.
+                  <div className="mt-2 rounded-lg border border-dashed border-slate-800/80 bg-[#06090f] p-3 text-xs text-slate-500">
+                    Click &ldquo;1. Activate Once (0-Gas User)&rdquo; to broadcast your first live
+                    transaction.
                   </div>
                 ) : (
                   <div className="mt-2.5 max-h-60 space-y-2 overflow-y-auto pr-1">
                     {logs.map((l) => (
                       <div
                         key={l.id}
-                        className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs"
+                        className="rounded-lg border border-slate-800 bg-[#06090f] px-3 py-2 text-xs"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
-                            {l.status === "success" ? (
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                            ) : (
-                              <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-rose-400" />
-                            )}
-                            <span
-                              className={`font-medium ${
-                                l.status === "success" ? "text-white" : "text-rose-300"
-                              }`}
-                            >
-                              {l.label}
-                            </span>
-                          </div>
+                        <div className="flex items-center gap-1.5">
+                          {l.status === "success" ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                          ) : (
+                            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+                          )}
+                          <span
+                            className={`font-medium ${
+                              l.status === "success" ? "text-white" : "text-rose-300"
+                            }`}
+                          >
+                            {l.label}
+                          </span>
                         </div>
                         <div className="mt-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                           {l.detail && <span className="text-slate-500">{l.detail}</span>}
@@ -1092,9 +1145,10 @@ const { txHash, quota } = await client.executeGasless({
                 <button
                   type="button"
                   onClick={() => connectExternalWallet(true)}
-                  className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
                 >
-                  Connect Dev Wallet
+                  <Wallet className="h-3.5 w-3.5" />
+                  Connect External Wallet
                 </button>
               )}
             </div>
@@ -1107,7 +1161,7 @@ const { txHash, quota } = await client.executeGasless({
                     type="number"
                     value={maxTxPerEpoch}
                     onChange={(e) => setMaxTxPerEpoch(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                    className="mt-1 w-full rounded-md border border-slate-800 bg-[#06090f] px-3 py-2 font-mono text-xs text-white"
                     required
                   />
                 </label>
@@ -1117,7 +1171,7 @@ const { txHash, quota } = await client.executeGasless({
                     type="number"
                     value={maxGasPerEpoch}
                     onChange={(e) => setMaxGasPerEpoch(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                    className="mt-1 w-full rounded-md border border-slate-800 bg-[#06090f] px-3 py-2 font-mono text-xs text-white"
                     required
                   />
                 </label>
@@ -1127,7 +1181,7 @@ const { txHash, quota } = await client.executeGasless({
                     type="number"
                     value={epochDuration}
                     onChange={(e) => setEpochDuration(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                    className="mt-1 w-full rounded-md border border-slate-800 bg-[#06090f] px-3 py-2 font-mono text-xs text-white"
                     required
                   />
                 </label>
@@ -1137,7 +1191,7 @@ const { txHash, quota } = await client.executeGasless({
                     type="number"
                     value={maxGasPerTx}
                     onChange={(e) => setMaxGasPerTx(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                    className="mt-1 w-full rounded-md border border-slate-800 bg-[#06090f] px-3 py-2 font-mono text-xs text-white"
                     required
                   />
                 </label>
@@ -1149,7 +1203,7 @@ const { txHash, quota } = await client.executeGasless({
                   type="number"
                   value={globalTxCap}
                   onChange={(e) => setGlobalTxCap(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                  className="mt-1 w-full rounded-md border border-slate-800 bg-[#06090f] px-3 py-2 font-mono text-xs text-white"
                   required
                 />
               </label>
@@ -1160,7 +1214,7 @@ const { txHash, quota } = await client.executeGasless({
                   type="text"
                   value={targetAddress}
                   onChange={(e) => setTargetAddress(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                  className="mt-1 w-full rounded-md border border-slate-800 bg-[#06090f] px-3 py-2 font-mono text-xs text-white"
                   required
                 />
               </label>
@@ -1171,7 +1225,7 @@ const { txHash, quota } = await client.executeGasless({
                   rows={2}
                   value={signaturesInput}
                   onChange={(e) => setSignaturesInput(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                  className="mt-1 w-full rounded-md border border-slate-800 bg-[#06090f] px-3 py-2 font-mono text-xs text-white"
                   required
                 />
               </label>
@@ -1179,7 +1233,7 @@ const { txHash, quota } = await client.executeGasless({
               <button
                 type="submit"
                 disabled={creatingPolicy}
-                className="w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                className="w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
               >
                 {creatingPolicy ? "Deploying Policy..." : "Deploy Policy On-Chain"}
               </button>
@@ -1219,7 +1273,7 @@ const { txHash, quota } = await client.executeGasless({
                   setCopiedSdk(true);
                   setTimeout(() => setCopiedSdk(false), 1800);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-300 transition hover:text-white"
               >
                 {copiedSdk ? (
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -1232,7 +1286,7 @@ const { txHash, quota } = await client.executeGasless({
             <p className="mt-1 text-xs text-slate-400">
               Drop into any Pharos dApp or AI agent to sponsor Policy #{policyIdInput}.
             </p>
-            <pre className="mt-4 overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-4 text-xs leading-relaxed text-emerald-300">
+            <pre className="mt-4 overflow-x-auto rounded-lg border border-slate-800 bg-[#06090f] p-4 text-xs leading-relaxed text-emerald-300">
               <code>{sdkSnippet}</code>
             </pre>
           </section>

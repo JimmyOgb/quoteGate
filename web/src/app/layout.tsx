@@ -15,9 +15,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#070a11] text-slate-200 antialiased selection:bg-emerald-500/20 selection:text-emerald-200">
+      <body className="min-h-screen bg-[#06090f] text-slate-200 antialiased selection:bg-emerald-500/20 selection:text-emerald-200">
         <Navbar />
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:py-10">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">{children}</main>
       </body>
     </html>
   );

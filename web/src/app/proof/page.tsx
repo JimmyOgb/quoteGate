@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatEther, type Address, type Hex } from "viem";
 import {
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   RefreshCw,
   ShieldAlert,
@@ -89,6 +91,7 @@ export default function ProofVerifierPage() {
   const proofs = deployments.proofs;
 
   const [liveState, setLiveState] = useState<LiveVerifierState | null>(null);
+  const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
   const [rows, setRows] = useState<ProofRow[]>(() => [
     {
       id: "policy-1",
@@ -109,7 +112,7 @@ export default function ProofVerifierPage() {
     ...proofs.sponsoredTxs.map((tx, idx) => ({
       id: `exec-${idx + 1}`,
       title: `Gasless Execution ${idx + 1}/3: ${tx.label}`,
-      subtitle: `gasLimit: ${tx.gasLimit} · gasSent: ${tx.gasSent}`,
+      subtitle: `gasLimit: ${Number(tx.gasLimit).toLocaleString()} · gasSent: ${Number(tx.gasSent).toLocaleString()}`,
       txHash: tx.txHash as Hex,
       expectedReceiptStatus: "success" as const,
       status: "checking" as PillStatus,
@@ -200,7 +203,6 @@ export default function ProofVerifierPage() {
         relayerBalancePhrs: healthResp?.relayerBalancePhrs ?? null,
       });
 
-      // Verify every proof tx receipt live against Atlantic Testnet RPC
       const verifiedRows = await Promise.all(
         rows.map(async (row) => {
           if (!row.txHash) return row;
@@ -235,6 +237,12 @@ export default function ProofVerifierPage() {
     verifyAllLive();
   }, [verifyAllLive]);
 
+  function copyAddress(addr: string) {
+    navigator.clipboard.writeText(addr);
+    setCopiedAddr(addr);
+    setTimeout(() => setCopiedAddr(null), 1600);
+  }
+
   return (
     <div className="space-y-6 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -251,7 +259,7 @@ export default function ProofVerifierPage() {
         <button
           onClick={verifyAllLive}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           {loading ? "Verifying Live..." : "Re-Verify Live RPC"}
@@ -268,22 +276,34 @@ export default function ProofVerifierPage() {
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-slate-800 bg-[#0b101b] p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase text-slate-500">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
               RPC &amp; Relayer Health
             </span>
-            <StatusPill status={liveState?.relayerStatus === "live" ? "live" : loading ? "checking" : "failed"} />
+            <StatusPill
+              status={
+                liveState?.relayerStatus === "live"
+                  ? "live"
+                  : loading
+                  ? "checking"
+                  : "failed"
+              }
+            />
           </div>
-          <div className="mt-3 space-y-1.5 font-mono text-xs">
+          <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
             <div className="flex justify-between">
-              <span className="text-slate-500">Chain / Block:</span>
+              <span className="text-slate-500">Chain / Block</span>
               <span className="text-slate-200">
-                {liveState ? `${liveState.chainId} · #${liveState.blockNumber}` : "..."}
+                {liveState
+                  ? `${liveState.chainId} · #${Number(liveState.blockNumber).toLocaleString()}`
+                  : "—"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Relayer Balance:</span>
+              <span className="text-slate-500">Relayer Balance</span>
               <span className="text-emerald-300">
-                {liveState?.relayerBalancePhrs ? `${liveState.relayerBalancePhrs} PHRS` : "—"}
+                {liveState?.relayerBalancePhrs
+                  ? `${Number(liveState.relayerBalancePhrs).toLocaleString()} PHRS`
+                  : "—"}
               </span>
             </div>
           </div>
@@ -291,47 +311,47 @@ export default function ProofVerifierPage() {
 
         <div className="rounded-xl border border-slate-800 bg-[#0b101b] p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase text-slate-500">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
               Verified Contracts
             </span>
             <StatusPill status={liveState ? "verified" : "checking"} />
           </div>
-          <div className="mt-3 space-y-1.5 font-mono text-xs">
+          <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
             <div className="flex justify-between">
-              <span className="text-slate-500">Policies / Sponsored:</span>
+              <span className="text-slate-500">Policies / Sponsored</span>
               <span className="text-slate-200">
                 {liveState
                   ? `${liveState.policyCount} / ${liveState.totalGlobalSponsoredTxs} txs`
-                  : "..."}
+                  : "—"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Vault Receipts:</span>
-              <span className="text-slate-200">{liveState?.receiptCount ?? "..."}</span>
+              <span className="text-slate-500">Vault Receipts</span>
+              <span className="text-slate-200">{liveState?.receiptCount ?? "—"}</span>
             </div>
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-[#0b101b] p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase text-slate-500">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
               0-Wei Demo User State
             </span>
             <StatusPill status={liveState ? "live" : "checking"} />
           </div>
-          <div className="mt-3 space-y-1.5 font-mono text-xs">
+          <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
             <div className="flex justify-between">
-              <span className="text-slate-500">PHRS Balance:</span>
+              <span className="text-slate-500">PHRS Balance</span>
               <span className="text-emerald-400">
-                {liveState ? `${liveState.demoUserBalance} PHRS` : "..."}
+                {liveState ? `${liveState.demoUserBalance} PHRS` : "—"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Policy #1 Quota:</span>
+              <span className="text-slate-500">Policy #1 Quota</span>
               <span className="text-slate-200">
                 {liveState
                   ? `${liveState.demoUserQuota.txUsed}/${liveState.demoUserQuota.txLimit} tx · Score ${liveState.demoUserScore}`
-                  : "..."}
+                  : "—"}
               </span>
             </div>
           </div>
@@ -340,24 +360,43 @@ export default function ProofVerifierPage() {
 
       {/* Contract Links */}
       <section className="grid grid-cols-1 gap-3 font-mono text-xs sm:grid-cols-2">
-        <a
-          href={`${PHAROS_EXPLORER_URL}/address/${SPONSOR_ADDRESS}`}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0b101b] px-4 py-3 text-slate-300 hover:border-slate-700 hover:text-white"
-        >
-          <span>QuotaGateSponsor: {SPONSOR_ADDRESS}</span>
-          <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
-        </a>
-        <a
-          href={`${PHAROS_EXPLORER_URL}/address/${VAULT_ADDRESS}`}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0b101b] px-4 py-3 text-slate-300 hover:border-slate-700 hover:text-white"
-        >
-          <span>RealFiReceiptVault: {VAULT_ADDRESS}</span>
-          <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
-        </a>
+        {[
+          { label: "QuotaGateSponsor", address: SPONSOR_ADDRESS },
+          { label: "RealFiReceiptVault", address: VAULT_ADDRESS },
+        ].map((c) => (
+          <div
+            key={c.address}
+            className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#0b101b] px-4 py-3 text-slate-300 transition hover:border-slate-700"
+          >
+            <span className="truncate">
+              <span className="text-slate-500">{c.label}: </span>
+              {c.address}
+            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => copyAddress(c.address)}
+                className="text-slate-400 transition hover:text-white"
+                title={`Copy ${c.label} address`}
+              >
+                {copiedAddr === c.address ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </button>
+              <a
+                href={`${PHAROS_EXPLORER_URL}/address/${c.address}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-emerald-400 hover:text-emerald-300"
+                title={`View ${c.label} on PharosScan`}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* Live Verified Proof Ledger */}
@@ -378,19 +417,21 @@ export default function ProofVerifierPage() {
           {rows.map((row) => (
             <div
               key={row.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800/90 bg-slate-950/70 px-4 py-3 text-xs"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800/90 bg-[#06090f] px-4 py-3 text-xs transition hover:border-slate-700"
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-white">{row.title}</span>
                   <StatusPill status={row.status} />
                   {row.blockNumber && (
-                    <span className="font-mono text-[11px] text-slate-500">
-                      Block #{row.blockNumber}
+                    <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                      Block #{Number(row.blockNumber).toLocaleString()}
                     </span>
                   )}
                 </div>
-                <div className="font-mono text-[11px] text-slate-400">{row.subtitle}</div>
+                <div className="font-mono text-[11px] tabular-nums text-slate-400">
+                  {row.subtitle}
+                </div>
               </div>
 
               {row.txHash && (
@@ -408,7 +449,7 @@ export default function ProofVerifierPage() {
           ))}
 
           {/* TargetNotAllowed ABI Error Proof */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800/90 bg-slate-950/70 px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800/90 bg-[#06090f] px-4 py-3 text-xs">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium text-white">
