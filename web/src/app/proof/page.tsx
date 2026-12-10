@@ -1,473 +1,197 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { formatEther, type Address, type Hex } from "viem";
-import {
-  Check,
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  XCircle,
-} from "lucide-react";
-import {
-  DEFAULT_POLICY_ID,
-  PHAROS_EXPLORER_URL,
-  SPONSOR_ABI,
-  SPONSOR_ADDRESS,
-  VAULT_ABI,
-  VAULT_ADDRESS,
-  deployments,
-  getPublicClient,
-} from "@/lib/contracts";
+import { useState } from "react";
+import { ExternalLink, CheckCircle2, ShieldAlert, SearchCheck } from "lucide-react";
+import evidence from "@/lib/evidence.json";
 
-type PillStatus = "verified" | "live" | "reverted-as-expected" | "failed" | "checking";
+const EXPLORER = "https://atlantic.pharosscan.xyz";
 
-interface ProofRow {
-  id: string;
-  title: string;
-  subtitle: string;
-  txHash?: Hex;
-  expectedReceiptStatus: "success" | "reverted";
-  status: PillStatus;
-  blockNumber?: string;
-}
+export default function ProofLedgerPage() {
+  const [liveCheck, setLiveCheck] = useState<Record<string, string>>({});
 
-interface LiveVerifierState {
-  blockNumber: string;
-  chainId: number;
-  policyCount: string;
-  totalGlobalSponsoredTxs: string;
-  receiptCount: string;
-  demoUserBalance: string;
-  demoUserScore: string;
-  demoUserQuota: {
-    active: boolean;
-    txUsed: number;
-    txLimit: number;
-    gasUsed: string;
-    gasLimit: string;
-  };
-  relayerStatus: "live" | "rpc-only" | "degraded";
-  relayerAddress: string;
-  relayerBalancePhrs: string | null;
-}
-
-function StatusPill({ status }: { status: PillStatus }) {
-  if (status === "verified" || status === "live") {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
-        <CheckCircle2 className="h-3 w-3" />
-        {status}
-      </span>
-    );
-  }
-  if (status === "reverted-as-expected") {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-300">
-        <ShieldAlert className="h-3 w-3" />
-        reverted-as-expected
-      </span>
-    );
-  }
-  if (status === "failed") {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-rose-300">
-        <XCircle className="h-3 w-3" />
-        failed
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] text-slate-400">
-      checking...
-    </span>
-  );
-}
-
-export default function ProofVerifierPage() {
-  const proofs = deployments.proofs;
-
-  const [liveState, setLiveState] = useState<LiveVerifierState | null>(null);
-  const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
-  const [rows, setRows] = useState<ProofRow[]>(() => [
-    {
-      id: "policy-1",
-      title: "Policy #1 Creation",
-      subtitle: "3 tx/epoch · 900k gas/epoch · allowlisted selectors",
-      txHash: deployments.defaultPolicyTxHash as Hex,
-      expectedReceiptStatus: "success",
-      status: "checking",
-    },
-    {
-      id: "activate",
-      title: "One-Time Session Activation (activateSession)",
-      subtitle: `0-wei user ${proofs.demoUserAddress.slice(0, 10)}...`,
-      txHash: proofs.activateSessionTxHash as Hex,
-      expectedReceiptStatus: "success",
-      status: "checking",
-    },
-    ...proofs.sponsoredTxs.map((tx, idx) => ({
-      id: `exec-${idx + 1}`,
-      title: `Gasless Execution ${idx + 1}/3: ${tx.label}`,
-      subtitle: `gasLimit: ${Number(tx.gasLimit).toLocaleString()} · gasSent: ${Number(tx.gasSent).toLocaleString()}`,
-      txHash: tx.txHash as Hex,
-      expectedReceiptStatus: "success" as const,
-      status: "checking" as PillStatus,
-    })),
-    {
-      id: "breach",
-      title: `On-Chain Quota Breach (${proofs.txQuotaExceededProof.errorName})`,
-      subtitle: `Args: (${proofs.txQuotaExceededProof.args.join(", ")})`,
-      txHash: proofs.txQuotaExceededProof.forcedTx.hash as Hex,
-      expectedReceiptStatus: "reverted",
-      status: "checking",
-    },
-  ]);
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const verifyAllLive = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  async function verifyLive(txHash: string) {
+    setLiveCheck((prev) => ({ ...prev, [txHash]: "Checking Atlantic RPC..." }));
     try {
-      const client = getPublicClient();
-      const demoUser = proofs.demoUserAddress as Address;
-
-      const [
-        chainId,
-        blockNumber,
-        policyCount,
-        totalSponsored,
-        receiptCount,
-        demoBalance,
-        demoScore,
-        demoQuota,
-        healthResp,
-      ] = await Promise.all([
-        client.getChainId(),
-        client.getBlockNumber(),
-        client.readContract({
-          address: SPONSOR_ADDRESS,
-          abi: SPONSOR_ABI,
-          functionName: "policyCount",
-        }),
-        client.readContract({
-          address: SPONSOR_ADDRESS,
-          abi: SPONSOR_ABI,
-          functionName: "totalGlobalSponsoredTxs",
-        }),
-        client.readContract({
-          address: VAULT_ADDRESS,
-          abi: VAULT_ABI,
-          functionName: "receiptCount",
-        }),
-        client.getBalance({ address: demoUser }),
-        client.readContract({
-          address: VAULT_ADDRESS,
-          abi: VAULT_ABI,
-          functionName: "actionScores",
-          args: [demoUser],
-        }),
-        client.readContract({
-          address: SPONSOR_ADDRESS,
-          abi: SPONSOR_ABI,
-          functionName: "getQuotaStatus",
-          args: [DEFAULT_POLICY_ID, demoUser],
-        }),
-        fetch("/api/health", { cache: "no-store" })
-          .then((r) => r.json())
-          .catch(() => null),
-      ]);
-
-      setLiveState({
-        chainId,
-        blockNumber: blockNumber.toString(),
-        policyCount: policyCount.toString(),
-        totalGlobalSponsoredTxs: totalSponsored.toString(),
-        receiptCount: receiptCount.toString(),
-        demoUserBalance: formatEther(demoBalance),
-        demoUserScore: demoScore.toString(),
-        demoUserQuota: {
-          active: demoQuota[0],
-          txUsed: Number(demoQuota[3]),
-          txLimit: Number(demoQuota[4]),
-          gasUsed: demoQuota[5].toString(),
-          gasLimit: demoQuota[6].toString(),
-        },
-        relayerStatus: healthResp?.status ?? "rpc-only",
-        relayerAddress: healthResp?.relayerAddress ?? deployments.relayerAddress,
-        relayerBalancePhrs: healthResp?.relayerBalancePhrs ?? null,
+      const res = await fetch(`/api/guard/inspect?txHash=${encodeURIComponent(txHash)}`, {
+        cache: "no-store",
       });
-
-      const verifiedRows = await Promise.all(
-        rows.map(async (row) => {
-          if (!row.txHash) return row;
-          try {
-            const receipt = await client.getTransactionReceipt({ hash: row.txHash });
-            const matched = receipt.status === row.expectedReceiptStatus;
-            const status: PillStatus = matched
-              ? row.expectedReceiptStatus === "reverted"
-                ? "reverted-as-expected"
-                : "verified"
-              : "failed";
-            return {
-              ...row,
-              status,
-              blockNumber: receipt.blockNumber.toString(),
-            };
-          } catch {
-            return { ...row, status: "failed" as PillStatus };
-          }
-        })
-      );
-      setRows(verifiedRows);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      setLiveCheck((prev) => ({
+        ...prev,
+        [txHash]: `Live Verified: ${data.result.classification} | Block #${data.result.blockNumber} | Fee ${data.result.actualGasFeePros} PROS`,
+      }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to verify live proofs");
-    } finally {
-      setLoading(false);
+      setLiveCheck((prev) => ({
+        ...prev,
+        [txHash]: `Error: ${err instanceof Error ? err.message : String(err)}`,
+      }));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [proofs.demoUserAddress]);
-
-  useEffect(() => {
-    verifyAllLive();
-  }, [verifyAllLive]);
-
-  function copyAddress(addr: string) {
-    navigator.clipboard.writeText(addr);
-    setCopiedAddr(addr);
-    setTimeout(() => setCopiedAddr(null), 1600);
   }
 
-  return (
-    <div className="space-y-6 pb-12">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            On-Chain Proof Verifier
-          </h1>
-          <p className="text-sm text-slate-400">
-            Wallet-free, read-only verification against live Pharos Atlantic Testnet RPC &amp;
-            receipts.
-          </p>
-        </div>
+  const rows = [
+    {
+      label: "Boundary 1: Account C Unauthorized / Zero-Budget Probe",
+      account: "Account C",
+      data: evidence.boundaries.boundary1_accountC_decline,
+      quotaDelta: "0 PROS (A & B untouched)",
+    },
+    {
+      label: "Boundary 2: Account A Revert Burn (--override-preflight)",
+      account: "Account A",
+      data: evidence.boundaries.boundary2_accountA_revertBurn,
+      quotaDelta: "-0.00011 PROS (FaucetSponsor)",
+    },
+    {
+      label: "Mandatory Account B Control Tx (run(1))",
+      account: "Account B",
+      data: evidence.boundaries.control_accountB_success,
+      quotaDelta: "-0.000091431 PROS (FaucetSponsor)",
+    },
+  ];
 
-        <button
-          onClick={verifyAllLive}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          {loading ? "Verifying Live..." : "Re-Verify Live RPC"}
-        </button>
+  const accounts = [
+    { name: "Account A", init: evidence.initialSnapshot.accounts.A, fin: evidence.finalSnapshot.accounts.A },
+    { name: "Account B", init: evidence.initialSnapshot.accounts.B, fin: evidence.finalSnapshot.accounts.B },
+    { name: "Account C", init: evidence.initialSnapshot.accounts.C, fin: evidence.finalSnapshot.accounts.C },
+  ];
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
+      <div>
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          On-Chain Verified · Blocks #{evidence.initialSnapshot.blockNumber} → #
+          {evidence.finalSnapshot.blockNumber}
+        </div>
+        <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
+          A / B / C Boundary Proof Ledger &amp; 3-Layer Fee Attribution
+        </h1>
+        <p className="mt-1 text-sm text-slate-400">
+          Generated from <code className="text-slate-300">scripts/verify-boundaries.mjs</code> on
+          Pharos Atlantic Testnet (Chain ID 688689). Zero private keys stored or exposed.
+        </p>
       </div>
 
-      {error && (
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 font-mono text-xs text-rose-300">
-          Live Verification Error: {error}
-        </div>
-      )}
-
-      {/* Live Contract & API Health Grid */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-slate-800 bg-[#0b101b] p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
-              RPC &amp; Relayer Health
-            </span>
-            <StatusPill
-              status={
-                liveState?.relayerStatus === "live"
-                  ? "live"
-                  : loading
-                  ? "checking"
-                  : "failed"
-              }
-            />
-          </div>
-          <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Chain / Block</span>
-              <span className="text-slate-200">
-                {liveState
-                  ? `${liveState.chainId} · #${Number(liveState.blockNumber).toLocaleString()}`
-                  : "—"}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Relayer Balance</span>
-              <span className="text-emerald-300">
-                {liveState?.relayerBalancePhrs
-                  ? `${Number(liveState.relayerBalancePhrs).toLocaleString()} PHRS`
-                  : "—"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-[#0b101b] p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
-              Verified Contracts
-            </span>
-            <StatusPill status={liveState ? "verified" : "checking"} />
-          </div>
-          <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Policies / Sponsored</span>
-              <span className="text-slate-200">
-                {liveState
-                  ? `${liveState.policyCount} / ${liveState.totalGlobalSponsoredTxs} txs`
-                  : "—"}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Vault Receipts</span>
-              <span className="text-slate-200">{liveState?.receiptCount ?? "—"}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-[#0b101b] p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
-              0-Wei Demo User State
-            </span>
-            <StatusPill status={liveState ? "live" : "checking"} />
-          </div>
-          <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
-            <div className="flex justify-between">
-              <span className="text-slate-500">PHRS Balance</span>
-              <span className="text-emerald-400">
-                {liveState ? `${liveState.demoUserBalance} PHRS` : "—"}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Policy #1 Quota</span>
-              <span className="text-slate-200">
-                {liveState
-                  ? `${liveState.demoUserQuota.txUsed}/${liveState.demoUserQuota.txLimit} tx · Score ${liveState.demoUserScore}`
-                  : "—"}
-              </span>
-            </div>
-          </div>
+      {/* Account Snapshots Table */}
+      <section className="rounded-2xl border border-slate-800 bg-[#0a0f1a] p-6">
+        <h2 className="text-base font-semibold text-white">
+          Initial vs Final Account &amp; Quota Snapshots
+        </h2>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-800 text-slate-400">
+                <th className="py-2 pr-4">Account</th>
+                <th className="py-2 pr-4">Address</th>
+                <th className="py-2 pr-4">Initial PROS</th>
+                <th className="py-2 pr-4">Final PROS</th>
+                <th className="py-2 pr-4">Initial Faucet Quota</th>
+                <th className="py-2">Final Faucet Quota</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70 font-mono">
+              {accounts.map((a) => (
+                <tr key={a.name} className="text-slate-200">
+                  <td className="py-2.5 pr-4 font-sans font-semibold text-white">{a.name}</td>
+                  <td className="py-2.5 pr-4 text-slate-400">
+                    <a
+                      href={`${EXPLORER}/address/${a.init.address}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-emerald-300"
+                    >
+                      {a.init.address.slice(0, 10)}...{a.init.address.slice(-6)}
+                    </a>
+                  </td>
+                  <td className="py-2.5 pr-4">{a.init.balancePros}</td>
+                  <td className="py-2.5 pr-4">{a.fin.balancePros}</td>
+                  <td className="py-2.5 pr-4">{a.init.faucetSponsorRemainingPros}</td>
+                  <td className="py-2.5 text-emerald-300">{a.fin.faucetSponsorRemainingPros}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      {/* Contract Links */}
-      <section className="grid grid-cols-1 gap-3 font-mono text-xs sm:grid-cols-2">
-        {[
-          { label: "QuotaGateSponsor", address: SPONSOR_ADDRESS },
-          { label: "RealFiReceiptVault", address: VAULT_ADDRESS },
-        ].map((c) => (
-          <div
-            key={c.address}
-            className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#0b101b] px-4 py-3 text-slate-300 transition hover:border-slate-700"
-          >
-            <span className="truncate">
-              <span className="text-slate-500">{c.label}: </span>
-              {c.address}
-            </span>
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => copyAddress(c.address)}
-                className="text-slate-400 transition hover:text-white"
-                title={`Copy ${c.label} address`}
-              >
-                {copiedAddr === c.address ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </button>
-              <a
-                href={`${PHAROS_EXPLORER_URL}/address/${c.address}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-emerald-400 hover:text-emerald-300"
-                title={`View ${c.label} on PharosScan`}
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* Live Verified Proof Ledger */}
-      <section className="space-y-3 rounded-xl border border-slate-800 bg-[#0b101b] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-white">
-              Live Atlantic Testnet Proof Ledger
-            </h2>
-          </div>
-          <span className="font-mono text-[11px] text-slate-400">
-            Demo User: {proofs.demoUserAddress}
-          </span>
-        </div>
-
-        <div className="space-y-2.5">
-          {rows.map((row) => (
+      {/* Boundary Proof Cards */}
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold text-white">
+          Confirmed <code className="text-emerald-300">0x53</code> Boundary Transactions
+        </h2>
+        {rows.map((r) => {
+          const f = r.data.forensics;
+          const isSuccess = f.classification === "APPROVED_SUCCESS";
+          return (
             <div
-              key={row.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800/90 bg-[#06090f] px-4 py-3 text-xs transition hover:border-slate-700"
+              key={f.txHash}
+              className="rounded-2xl border border-slate-800 bg-[#0a0f1a] p-5 text-xs"
             >
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-white">{row.title}</span>
-                  <StatusPill status={row.status} />
-                  {row.blockNumber && (
-                    <span className="font-mono text-[11px] tabular-nums text-slate-500">
-                      Block #{Number(row.blockNumber).toLocaleString()}
-                    </span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  {isSuccess ? (
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  ) : (
+                    <ShieldAlert className="h-4 w-4 text-amber-400" />
                   )}
+                  <span className="text-sm font-semibold text-white">{r.label}</span>
                 </div>
-                <div className="font-mono text-[11px] tabular-nums text-slate-400">
-                  {row.subtitle}
+                <span className="rounded bg-slate-800 px-2.5 py-0.5 font-mono font-semibold text-emerald-300">
+                  {f.classification}
+                </span>
+              </div>
+
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-lg border border-slate-800 bg-[#060a12] p-2.5">
+                  <div className="text-slate-500">Tx Hash (Block #{f.blockNumber})</div>
+                  <a
+                    href={`${EXPLORER}/tx/${f.txHash}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-0.5 inline-flex items-center gap-1 font-mono text-emerald-400 hover:underline"
+                  >
+                    {f.txHash.slice(0, 14)}...{f.txHash.slice(-8)}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-[#060a12] p-2.5">
+                  <div className="text-slate-500">Type / Status / Sponsor Log</div>
+                  <div className="mt-0.5 font-mono text-white">
+                    {f.type} · {f.status} · Log: {String(f.quotaReservedLogFound)}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-[#060a12] p-2.5">
+                  <div className="text-slate-500">Gas Fee / Sender Delta</div>
+                  <div className="mt-0.5 font-mono text-white">
+                    {f.actualGasFeePros} PROS · Δ {f.senderDeltaPros} PROS
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-[#060a12] p-2.5">
+                  <div className="text-slate-500">Quota / Budget Delta</div>
+                  <div className="mt-0.5 font-mono text-amber-300">{r.quotaDelta}</div>
                 </div>
               </div>
 
-              {row.txHash && (
-                <a
-                  href={`${PHAROS_EXPLORER_URL}/tx/${row.txHash}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:underline"
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-slate-400">{f.explanation}</span>
+                <button
+                  onClick={() => verifyLive(f.txHash)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-200 hover:border-sky-500/50"
                 >
-                  {row.txHash.slice(0, 12)}...{row.txHash.slice(-8)}
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                  <SearchCheck className="h-3.5 w-3.5 text-sky-400" />
+                  Verify Live on Atlantic RPC
+                </button>
+              </div>
+              {liveCheck[f.txHash] && (
+                <div className="mt-2 rounded border border-sky-500/30 bg-sky-500/10 px-3 py-1.5 font-mono text-[11px] text-sky-300">
+                  {liveCheck[f.txHash]}
+                </div>
               )}
             </div>
-          ))}
-
-          {/* TargetNotAllowed ABI Error Proof */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800/90 bg-[#06090f] px-4 py-3 text-xs">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium text-white">
-                  Selector Allowlist Guard ({proofs.targetNotAllowedProof.errorName})
-                </span>
-                <StatusPill status="reverted-as-expected" />
-              </div>
-              <div className="font-mono text-[11px] text-rose-300">
-                {proofs.targetNotAllowedProof.errorName}(
-                {proofs.targetNotAllowedProof.args.join(", ")})
-              </div>
-            </div>
-            <span className="font-mono text-[11px] text-slate-500">
-              {proofs.targetNotAllowedProof.raw.slice(0, 18)}...
-            </span>
-          </div>
-        </div>
+          );
+        })}
       </section>
-    </div>
+    </main>
   );
 }

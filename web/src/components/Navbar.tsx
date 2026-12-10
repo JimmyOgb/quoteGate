@@ -56,12 +56,12 @@ export function Navbar() {
             Atlantic · 688689
           </span>
           <a
-            href={`${PHAROS_EXPLORER_URL}/address/${SPONSOR_ADDRESS}`}
+            href={`${PHAROS_EXPLORER_URL}/address/0x6971878d08a820dcd2ac83a879752788ade4f6c5`}
             target="_blank"
             rel="noreferrer"
             className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#0b101b] px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:border-slate-700 hover:text-white"
           >
-            {SPONSOR_ADDRESS.slice(0, 6)}...{SPONSOR_ADDRESS.slice(-4)}
+            Registry · 0x6971...f6c5
             <ExternalLink className="h-3 w-3 text-slate-500" />
           </a>
         </div>
