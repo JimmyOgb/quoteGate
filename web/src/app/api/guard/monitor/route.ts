@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { monitorAllKnownSponsors, serializeJson } from "@quotagate/guard";
+import { monitorAllKnownSponsors, serializeJson } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
 

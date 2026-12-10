@@ -5,7 +5,7 @@ import {
   REFERENCE_APP_ABI,
   preflight0x53,
   serializeJson,
-} from "@quotagate/guard";
+} from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
 

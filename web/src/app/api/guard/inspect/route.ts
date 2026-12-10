@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { Hex } from "viem";
-import { inspect0x53Receipt, serializeJson } from "@quotagate/guard";
+import { inspect0x53Receipt, serializeJson } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
 
