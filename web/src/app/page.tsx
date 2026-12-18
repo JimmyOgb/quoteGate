@@ -259,8 +259,8 @@ export default function HomePage() {
           </div>
           <pre className="mt-2 overflow-x-auto font-mono text-xs text-slate-400">
 {`node packages/guard/dist/cli.js monitor all
-node packages/guard/dist/cli.js preflight --sender 0xf19C...b420 --payer 0x0873...1356 --run 0
-node packages/guard/dist/cli.js inspect 0xedaa7eaf60e432ef0c235016a1f20912b65d394e33d88f36e48229e793c91a3d`}
+node packages/guard/dist/cli.js preflight --sender 0xf19C...b420 --payer 0xfa21...431B --run 0
+node packages/guard/dist/cli.js inspect 0x58fba7b179f8f8ad8999bc696bc01f0b8e74e95aa47980001905417a450b1241`}
           </pre>
         </div>
       </section>
