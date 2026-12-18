@@ -21,9 +21,9 @@ const CONTRACTS = {
 const SCENARIOS = [
   {
     id: "allow-b",
-    label: "Account B run(1) → ALLOW",
+    label: "Account B run(1) → ALLOW (ChallengeSponsor)",
     sender: "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
-    payer: CONTRACTS.faucetSponsor,
+    payer: CONTRACTS.challengeSponsor,
     to: CONTRACTS.referenceApp,
     runInput: "1",
     gasLimit: "",
@@ -32,7 +32,7 @@ const SCENARIOS = [
     id: "revert-a",
     label: "Account A run(0) → BLOCK (TARGET_REVERT_WILL_BURN_QUOTA)",
     sender: "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
-    payer: CONTRACTS.faucetSponsor,
+    payer: CONTRACTS.challengeSponsor,
     to: CONTRACTS.referenceApp,
     runInput: "0",
     gasLimit: "",
@@ -50,7 +50,7 @@ const SCENARIOS = [
     id: "bloat-a",
     label: "Gas Bloat (900k) → BLOCK (GAS_LIMIT_BLOAT)",
     sender: "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
-    payer: CONTRACTS.faucetSponsor,
+    payer: CONTRACTS.challengeSponsor,
     to: CONTRACTS.referenceApp,
     runInput: "1",
     gasLimit: "900000",
@@ -59,16 +59,16 @@ const SCENARIOS = [
 
 const SAMPLE_TXS = [
   {
-    label: "Control: Account B Success",
-    hash: "0xedaa7eaf60e432ef0c235016a1f20912b65d394e33d88f36e48229e793c91a3d",
+    label: "Control: Account B Success (ChallengeSponsor)",
+    hash: "0x58fba7b179f8f8ad8999bc696bc01f0b8e74e95aa47980001905417a450b1241",
   },
   {
-    label: "Boundary 2: Account A Revert Burn",
-    hash: "0xfa28fa9371aaf1ef6df018d08c82854deea3ffd5cc38b428f6beb2271a988f43",
+    label: "Boundary 2: Account A Revert Burn (ChallengeSponsor)",
+    hash: "0x1d52061616571da6debc5e40dbef752b3317ac6bd475edcc626562f4d68b6d4b",
   },
   {
-    label: "Boundary 1: Account C Decline",
-    hash: "0x225944c7bd967b4465e5a4bd9f50d72f70ad3c90f20fc6c205d4ac30ac44f55c",
+    label: "Boundary 1: Account C Decline (ChallengeSponsor)",
+    hash: "0xa5b60c946fe4b32eda556d0e9e66a36a4900421235287a247e46d785a9460570",
   },
 ];
 

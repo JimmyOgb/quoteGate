@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T05:55:06.472Z",
+  "generatedAt": "2026-12-18T03:15:29.450Z",
   "network": {
     "name": "Pharos Atlantic Testnet",
     "version": "v0.19.0",
@@ -16,43 +16,43 @@
     "referenceApp": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983"
   },
   "initialSnapshot": {
-    "blockNumber": "34298077",
+    "blockNumber": "34904183",
     "accounts": {
       "A": {
         "address": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "1",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
+        "nonce": "2",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "20000000000000000",
+        "challengeSponsorRemainingPros": "0.02",
         "faucetSponsorRemainingWei": "10000000000000000",
         "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
+        "faucetPeriodId": "20805"
       },
       "B": {
         "address": "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "1",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
+        "nonce": "2",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "10000000000000000",
+        "challengeSponsorRemainingPros": "0.01",
         "faucetSponsorRemainingWei": "10000000000000000",
         "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
+        "faucetPeriodId": "20805"
       },
       "C": {
         "address": "0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64",
-        "balanceWei": "19979000000000000",
-        "balancePros": "0.019979",
-        "nonce": "1",
+        "balanceWei": "19950388000000000",
+        "balancePros": "0.019950388",
+        "nonce": "2",
         "challengeSponsorGranted": false,
         "challengeSponsorRemainingWei": "0",
         "challengeSponsorRemainingPros": "0",
         "faucetSponsorRemainingWei": "10000000000000000",
         "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
+        "faucetPeriodId": "20805"
       }
     },
     "pools": [
@@ -61,9 +61,9 @@
         "name": "ChallengeSponsor",
         "role": "Per-sender upfront quota & target/selector policy",
         "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-        "blockNumber": "34298077",
-        "lockedBalanceWei": "409998390158000000000",
-        "lockedBalancePros": "409.998390158",
+        "blockNumber": "34904184",
+        "lockedBalanceWei": "409988284989000000000",
+        "lockedBalancePros": "409.988284989",
         "maxGasPriceWei": "20000000000",
         "maxGasPriceGwei": "20",
         "pendingWithdrawWei": "0",
@@ -86,9 +86,9 @@
         "name": "TargetedSponsor",
         "role": "Allowlisted target contract sponsor",
         "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-        "blockNumber": "34298077",
-        "lockedBalanceWei": "999999963950000000000",
-        "lockedBalancePros": "999.99996395",
+        "blockNumber": "34904184",
+        "lockedBalanceWei": "999981277457000000000",
+        "lockedBalancePros": "999.981277457",
         "maxGasPriceWei": "20000000000",
         "maxGasPriceGwei": "20",
         "pendingWithdrawWei": "0",
@@ -105,9 +105,9 @@
         "name": "FaucetSponsor",
         "role": "Small per-sender daily allowance sponsor",
         "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-        "blockNumber": "34298077",
-        "lockedBalanceWei": "999982040459000000000",
-        "lockedBalancePros": "999.982040459",
+        "blockNumber": "34904184",
+        "lockedBalanceWei": "999948141506000000000",
+        "lockedBalancePros": "999.948141506",
         "maxGasPriceWei": "20000000000",
         "maxGasPriceGwei": "20",
         "pendingWithdrawWei": "0",
@@ -122,43 +122,43 @@
     ]
   },
   "finalSnapshot": {
-    "blockNumber": "34298106",
+    "blockNumber": "34904264",
     "accounts": {
       "A": {
         "address": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "2",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
-        "faucetSponsorRemainingWei": "9890000000000000",
-        "faucetSponsorRemainingPros": "0.00989",
-        "faucetPeriodId": "20797"
+        "nonce": "3",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "18900000000000000",
+        "challengeSponsorRemainingPros": "0.0189",
+        "faucetSponsorRemainingWei": "10000000000000000",
+        "faucetSponsorRemainingPros": "0.01",
+        "faucetPeriodId": "20805"
       },
       "B": {
         "address": "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "2",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
-        "faucetSponsorRemainingWei": "9908569000000000",
-        "faucetSponsorRemainingPros": "0.009908569",
-        "faucetPeriodId": "20797"
+        "nonce": "3",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "9465230000000000",
+        "challengeSponsorRemainingPros": "0.00946523",
+        "faucetSponsorRemainingWei": "10000000000000000",
+        "faucetSponsorRemainingPros": "0.01",
+        "faucetPeriodId": "20805"
       },
       "C": {
         "address": "0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64",
-        "balanceWei": "19950388000000000",
-        "balancePros": "0.019950388",
-        "nonce": "2",
+        "balanceWei": "19921776000000000",
+        "balancePros": "0.019921776",
+        "nonce": "3",
         "challengeSponsorGranted": false,
         "challengeSponsorRemainingWei": "0",
         "challengeSponsorRemainingPros": "0",
         "faucetSponsorRemainingWei": "10000000000000000",
         "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
+        "faucetPeriodId": "20805"
       }
     },
     "pools": [
@@ -167,9 +167,9 @@
         "name": "ChallengeSponsor",
         "role": "Per-sender upfront quota & target/selector policy",
         "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-        "blockNumber": "34298106",
-        "lockedBalanceWei": "409998390158000000000",
-        "lockedBalancePros": "409.998390158",
+        "blockNumber": "34904264",
+        "lockedBalanceWei": "409988216490000000000",
+        "lockedBalancePros": "409.98821649",
         "maxGasPriceWei": "20000000000",
         "maxGasPriceGwei": "20",
         "pendingWithdrawWei": "0",
@@ -192,9 +192,9 @@
         "name": "TargetedSponsor",
         "role": "Allowlisted target contract sponsor",
         "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-        "blockNumber": "34298106",
-        "lockedBalanceWei": "999999963950000000000",
-        "lockedBalancePros": "999.99996395",
+        "blockNumber": "34904265",
+        "lockedBalanceWei": "999981277457000000000",
+        "lockedBalancePros": "999.981277457",
         "maxGasPriceWei": "20000000000",
         "maxGasPriceGwei": "20",
         "pendingWithdrawWei": "0",
@@ -211,9 +211,9 @@
         "name": "FaucetSponsor",
         "role": "Small per-sender daily allowance sponsor",
         "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-        "blockNumber": "34298106",
-        "lockedBalanceWei": "999981921982000000000",
-        "lockedBalancePros": "999.981921982",
+        "blockNumber": "34904265",
+        "lockedBalanceWei": "999948141506000000000",
+        "lockedBalancePros": "999.948141506",
         "maxGasPriceWei": "20000000000",
         "maxGasPriceGwei": "20",
         "pendingWithdrawWei": "0",
@@ -238,13 +238,13 @@
         "sender": "0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64",
         "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
         "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
-        "nonce": "1",
+        "nonce": "2",
         "stages": [
           {
             "stage": 1,
             "name": "Account Activation & Pool Health",
             "passed": true,
-            "detail": "Sender activated (nonce=1). Pool healthy (409.998390158 PROS locked, cap 20 gwei)."
+            "detail": "Sender activated (nonce=2). Pool healthy (409.988284989 PROS locked, cap 20 gwei)."
           },
           {
             "stage": 2,
@@ -273,9 +273,9 @@
         "poolStatus": {
           "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
           "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-          "blockNumber": "34298080",
-          "lockedBalanceWei": "409998390158000000000",
-          "lockedBalancePros": "409.998390158",
+          "blockNumber": "34904187",
+          "lockedBalanceWei": "409988284989000000000",
+          "lockedBalancePros": "409.988284989",
           "maxGasPriceWei": "20000000000",
           "maxGasPriceGwei": "20",
           "pendingWithdrawWei": "0",
@@ -304,18 +304,6 @@
       },
       "before": {
         "address": "0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64",
-        "balanceWei": "19979000000000000",
-        "balancePros": "0.019979",
-        "nonce": "1",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
-        "faucetSponsorRemainingWei": "10000000000000000",
-        "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
-      },
-      "after": {
-        "address": "0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64",
         "balanceWei": "19950388000000000",
         "balancePros": "0.019950388",
         "nonce": "2",
@@ -324,14 +312,26 @@
         "challengeSponsorRemainingPros": "0",
         "faucetSponsorRemainingWei": "10000000000000000",
         "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
+        "faucetPeriodId": "20805"
+      },
+      "after": {
+        "address": "0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64",
+        "balanceWei": "19921776000000000",
+        "balancePros": "0.019921776",
+        "nonce": "3",
+        "challengeSponsorGranted": false,
+        "challengeSponsorRemainingWei": "0",
+        "challengeSponsorRemainingPros": "0",
+        "faucetSponsorRemainingWei": "10000000000000000",
+        "faucetSponsorRemainingPros": "0.01",
+        "faucetPeriodId": "20805"
       },
       "forensics": {
         "found": true,
-        "txHash": "0x225944c7bd967b4465e5a4bd9f50d72f70ad3c90f20fc6c205d4ac30ac44f55c",
-        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x225944c7bd967b4465e5a4bd9f50d72f70ad3c90f20fc6c205d4ac30ac44f55c",
+        "txHash": "0xa5b60c946fe4b32eda556d0e9e66a36a4900421235287a247e46d785a9460570",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xa5b60c946fe4b32eda556d0e9e66a36a4900421235287a247e46d785a9460570",
         "classification": "SPONSOR_DECLINED_SENDER_PAID",
-        "blockNumber": "34298082",
+        "blockNumber": "34904198",
         "type": "0x53",
         "status": "REVERTED (0x0)",
         "sender": "0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64",
@@ -357,18 +357,18 @@
       "verdict": "BLOCK",
       "reasonCode": "GAS_LIMIT_BLOAT",
       "blockedAtStage": 3,
-      "summary": "Blocked: gasLimit 900000 is bloated (recommended 91431, cap 500000).",
+      "summary": "Blocked: gasLimit 900000 is bloated (recommended 53477, cap 300000).",
       "savedQuotaBurn": true,
       "sender": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
       "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
-      "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-      "nonce": "1",
+      "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+      "nonce": "2",
       "stages": [
         {
           "stage": 1,
           "name": "Account Activation & Pool Health",
           "passed": true,
-          "detail": "Sender activated (nonce=1). Pool healthy (999.982040459 PROS locked, cap 20 gwei)."
+          "detail": "Sender activated (nonce=2). Pool healthy (409.988284989 PROS locked, cap 20 gwei)."
         },
         {
           "stage": 2,
@@ -381,25 +381,25 @@
           "name": "Pharos Upfront gasLimit Sizing Guard",
           "passed": false,
           "reasonCode": "GAS_LIMIT_BLOAT",
-          "detail": "Requested gasLimit (900000) exceeds safe cap (500000) or >2.5x recommended (91431), locking 0.009 PROS upfront."
+          "detail": "Requested gasLimit (900000) exceeds safe cap (300000) or >2.5x recommended (53477), locking 0.009 PROS upfront."
         }
       ],
       "gasPlan": {
-        "estimatedGas": "76192",
-        "recommendedGas": "91431",
+        "estimatedGas": "44564",
+        "recommendedGas": "53477",
         "effectiveGasLimit": "900000",
         "maxFeePerGas": "10000000000",
         "maxPriorityFeePerGas": "0",
         "upfrontReserveWei": "9000000000000000",
         "upfrontReservePros": "0.009",
-        "bloatRatio": 9.84
+        "bloatRatio": 16.82
       },
       "poolStatus": {
-        "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+        "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
         "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-        "blockNumber": "34298086",
-        "lockedBalanceWei": "999982040459000000000",
-        "lockedBalancePros": "999.982040459",
+        "blockNumber": "34904211",
+        "lockedBalanceWei": "409988284989000000000",
+        "lockedBalancePros": "409.988284989",
         "maxGasPriceWei": "20000000000",
         "maxGasPriceGwei": "20",
         "pendingWithdrawWei": "0",
@@ -409,7 +409,13 @@
         "waterLevelThresholdWei": "500000000000000000",
         "waterLevelThresholdPros": "0.5",
         "aboveWaterLevel": true,
-        "health": "HEALTHY"
+        "health": "HEALTHY",
+        "challengePolicy": {
+          "paused": false,
+          "allowedTarget": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+          "allowedSelector": "0xa444f5e9",
+          "maxGasLimitPerTx": "300000"
+        }
       },
       "policyPreview": null
     },
@@ -422,14 +428,14 @@
         "savedQuotaBurn": true,
         "sender": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
         "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
-        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-        "nonce": "1",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "nonce": "2",
         "stages": [
           {
             "stage": 1,
             "name": "Account Activation & Pool Health",
             "passed": true,
-            "detail": "Sender activated (nonce=1). Pool healthy (999.982040459 PROS locked, cap 20 gwei)."
+            "detail": "Sender activated (nonce=2). Pool healthy (409.988284989 PROS locked, cap 20 gwei)."
           },
           {
             "stage": 2,
@@ -442,19 +448,19 @@
         "gasPlan": {
           "estimatedGas": null,
           "recommendedGas": "150000",
-          "effectiveGasLimit": "200000",
+          "effectiveGasLimit": "300000",
           "maxFeePerGas": "10000000000",
           "maxPriorityFeePerGas": "0",
-          "upfrontReserveWei": "2000000000000000",
-          "upfrontReservePros": "0.002",
+          "upfrontReserveWei": "3000000000000000",
+          "upfrontReservePros": "0.003",
           "bloatRatio": null
         },
         "poolStatus": {
-          "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+          "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
           "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-          "blockNumber": "34298089",
-          "lockedBalanceWei": "999982040459000000000",
-          "lockedBalancePros": "999.982040459",
+          "blockNumber": "34904219",
+          "lockedBalanceWei": "409988284989000000000",
+          "lockedBalancePros": "409.988284989",
           "maxGasPriceWei": "20000000000",
           "maxGasPriceGwei": "20",
           "pendingWithdrawWei": "0",
@@ -464,7 +470,13 @@
           "waterLevelThresholdWei": "500000000000000000",
           "waterLevelThresholdPros": "0.5",
           "aboveWaterLevel": true,
-          "health": "HEALTHY"
+          "health": "HEALTHY",
+          "challengePolicy": {
+            "paused": false,
+            "allowedTarget": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "allowedSelector": "0xa444f5e9",
+            "maxGasLimitPerTx": "300000"
+          }
         },
         "policyPreview": null
       },
@@ -472,81 +484,82 @@
         "address": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "1",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
+        "nonce": "2",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "20000000000000000",
+        "challengeSponsorRemainingPros": "0.02",
         "faucetSponsorRemainingWei": "10000000000000000",
         "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
+        "faucetPeriodId": "20805"
       },
       "after": {
         "address": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "2",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
-        "faucetSponsorRemainingWei": "9890000000000000",
-        "faucetSponsorRemainingPros": "0.00989",
-        "faucetPeriodId": "20797"
+        "nonce": "3",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "18900000000000000",
+        "challengeSponsorRemainingPros": "0.0189",
+        "faucetSponsorRemainingWei": "10000000000000000",
+        "faucetSponsorRemainingPros": "0.01",
+        "faucetPeriodId": "20805"
       },
       "forensics": {
         "found": true,
-        "txHash": "0xfa28fa9371aaf1ef6df018d08c82854deea3ffd5cc38b428f6beb2271a988f43",
-        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xfa28fa9371aaf1ef6df018d08c82854deea3ffd5cc38b428f6beb2271a988f43",
+        "txHash": "0x1d52061616571da6debc5e40dbef752b3317ac6bd475edcc626562f4d68b6d4b",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x1d52061616571da6debc5e40dbef752b3317ac6bd475edcc626562f4d68b6d4b",
         "classification": "APPROVED_TARGET_REVERT_QUOTA_BURNED",
-        "blockNumber": "34298093",
+        "blockNumber": "34904238",
         "type": "0x53",
         "status": "REVERTED (0x0)",
         "sender": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
         "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
-        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
         "gasLimit": "110000",
-        "gasUsed": "59222",
+        "gasUsed": "34233",
         "effectiveGasPriceGwei": "1",
-        "actualGasFeeWei": "59222000000000",
-        "actualGasFeePros": "0.000059222",
+        "actualGasFeeWei": "34233000000000",
+        "actualGasFeePros": "0.000034233",
         "upfrontBudgetWei": "1100000000000000",
         "upfrontBudgetPros": "0.0011",
         "senderDeltaWei": "0",
         "senderDeltaPros": "0",
         "senderDeltaSource": "pre_post_snapshot",
-        "feeBearer": "Payer (0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356) via SponsorRegistry",
+        "feeBearer": "Payer (0xfa219F1493D5ee63cEbC266327E40F0A299D431B) via SponsorRegistry",
         "quotaReservedLogFound": true,
         "sponsorLogs": [
           {
-            "kind": "QUOTA_SPONSORED",
-            "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+            "kind": "QUOTA_RESERVED",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
             "sender": "0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420",
-            "reservedWei": "110000000000000",
-            "reservedPros": "0.00011",
-            "remainingWei": "9890000000000000",
-            "remainingPros": "0.00989"
+            "nonce": "2",
+            "reservedWei": "1100000000000000",
+            "reservedPros": "0.0011",
+            "remainingWei": "18900000000000000",
+            "remainingPros": "0.0189"
           }
         ],
-        "explanation": "Sponsor approved willPay (QuotaReserved emitted), but target call reverted (status 0x0). Payer still paid 0.000059222 PROS and sender quota was burned."
+        "explanation": "Sponsor approved willPay (QuotaReserved emitted), but target call reverted (status 0x0). Payer still paid 0.000034233 PROS and sender quota was burned."
       },
-      "faucetQuotaDeltaWei": "-110000000000000"
+      "challengeQuotaDeltaWei": "-1100000000000000"
     },
     "control_accountB_success": {
       "preflight": {
         "verdict": "ALLOW",
         "reasonCode": "OK",
         "blockedAtStage": null,
-        "summary": "ALLOW: All 4 preflight stages passed. Safe to sign & broadcast 0x53 (gasLimit=91431, upfront=0.00091431 PROS).",
+        "summary": "ALLOW: All 4 preflight stages passed. Safe to sign & broadcast 0x53 (gasLimit=53477, upfront=0.00053477 PROS).",
         "savedQuotaBurn": false,
         "sender": "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
         "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
-        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-        "nonce": "1",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "nonce": "2",
         "stages": [
           {
             "stage": 1,
             "name": "Account Activation & Pool Health",
             "passed": true,
-            "detail": "Sender activated (nonce=1). Pool healthy (999.981981237 PROS locked, cap 20 gwei)."
+            "detail": "Sender activated (nonce=2). Pool healthy (409.988250756 PROS locked, cap 20 gwei)."
           },
           {
             "stage": 2,
@@ -558,31 +571,31 @@
             "stage": 3,
             "name": "Pharos Upfront gasLimit Sizing Guard",
             "passed": true,
-            "detail": "Sized gasLimit=91431 (est=76192, +20% rec=91431, upfront=0.00091431 PROS)."
+            "detail": "Sized gasLimit=53477 (est=44564, +20% rec=53477, upfront=0.00053477 PROS)."
           },
           {
             "stage": 4,
             "name": "Sponsor Policy Preview (willPay / checkPayment)",
             "passed": true,
-            "detail": "ISponsor.willPay returned Approved."
+            "detail": "ChallengeSponsor.checkPayment returned Approved."
           }
         ],
         "gasPlan": {
-          "estimatedGas": "76192",
-          "recommendedGas": "91431",
-          "effectiveGasLimit": "91431",
+          "estimatedGas": "44564",
+          "recommendedGas": "53477",
+          "effectiveGasLimit": "53477",
           "maxFeePerGas": "10000000000",
           "maxPriorityFeePerGas": "0",
-          "upfrontReserveWei": "914310000000000",
-          "upfrontReservePros": "0.00091431",
+          "upfrontReserveWei": "534770000000000",
+          "upfrontReservePros": "0.00053477",
           "bloatRatio": 1
         },
         "poolStatus": {
-          "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+          "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
           "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
-          "blockNumber": "34298096",
-          "lockedBalanceWei": "999981981237000000000",
-          "lockedBalancePros": "999.981981237",
+          "blockNumber": "34904248",
+          "lockedBalanceWei": "409988250756000000000",
+          "lockedBalancePros": "409.988250756",
           "maxGasPriceWei": "20000000000",
           "maxGasPriceGwei": "20",
           "pendingWithdrawWei": "0",
@@ -592,75 +605,85 @@
           "waterLevelThresholdWei": "500000000000000000",
           "waterLevelThresholdPros": "0.5",
           "aboveWaterLevel": true,
-          "health": "HEALTHY"
+          "health": "HEALTHY",
+          "challengePolicy": {
+            "paused": false,
+            "allowedTarget": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "allowedSelector": "0xa444f5e9",
+            "maxGasLimitPerTx": "300000"
+          }
         },
         "policyPreview": {
-          "source": "ISponsor.willPay",
+          "source": "ChallengeSponsor.checkPayment",
           "approved": true,
-          "decisionName": "Approved"
+          "decisionName": "Approved",
+          "reserveWei": "534770000000000",
+          "senderRemainingBudgetWei": "10000000000000000",
+          "senderRemainingBudgetPros": "0.01"
         }
       },
       "before": {
         "address": "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "1",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
+        "nonce": "2",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "10000000000000000",
+        "challengeSponsorRemainingPros": "0.01",
         "faucetSponsorRemainingWei": "10000000000000000",
         "faucetSponsorRemainingPros": "0.01",
-        "faucetPeriodId": "20797"
+        "faucetPeriodId": "20805"
       },
       "after": {
         "address": "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
         "balanceWei": "19979000000000000",
         "balancePros": "0.019979",
-        "nonce": "2",
-        "challengeSponsorGranted": false,
-        "challengeSponsorRemainingWei": "0",
-        "challengeSponsorRemainingPros": "0",
-        "faucetSponsorRemainingWei": "9908569000000000",
-        "faucetSponsorRemainingPros": "0.009908569",
-        "faucetPeriodId": "20797"
+        "nonce": "3",
+        "challengeSponsorGranted": true,
+        "challengeSponsorRemainingWei": "9465230000000000",
+        "challengeSponsorRemainingPros": "0.00946523",
+        "faucetSponsorRemainingWei": "10000000000000000",
+        "faucetSponsorRemainingPros": "0.01",
+        "faucetPeriodId": "20805"
       },
       "forensics": {
         "found": true,
-        "txHash": "0xedaa7eaf60e432ef0c235016a1f20912b65d394e33d88f36e48229e793c91a3d",
-        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xedaa7eaf60e432ef0c235016a1f20912b65d394e33d88f36e48229e793c91a3d",
+        "txHash": "0x58fba7b179f8f8ad8999bc696bc01f0b8e74e95aa47980001905417a450b1241",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x58fba7b179f8f8ad8999bc696bc01f0b8e74e95aa47980001905417a450b1241",
         "classification": "APPROVED_SUCCESS",
-        "blockNumber": "34298102",
+        "blockNumber": "34904259",
         "type": "0x53",
         "status": "SUCCESS (0x1)",
         "sender": "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
         "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
-        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-        "gasLimit": "91431",
-        "gasUsed": "59255",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "gasLimit": "53477",
+        "gasUsed": "34266",
         "effectiveGasPriceGwei": "1",
-        "actualGasFeeWei": "59255000000000",
-        "actualGasFeePros": "0.000059255",
-        "upfrontBudgetWei": "914310000000000",
-        "upfrontBudgetPros": "0.00091431",
+        "actualGasFeeWei": "34266000000000",
+        "actualGasFeePros": "0.000034266",
+        "upfrontBudgetWei": "534770000000000",
+        "upfrontBudgetPros": "0.00053477",
         "senderDeltaWei": "0",
         "senderDeltaPros": "0",
         "senderDeltaSource": "pre_post_snapshot",
-        "feeBearer": "Payer (0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356) via SponsorRegistry",
+        "feeBearer": "Payer (0xfa219F1493D5ee63cEbC266327E40F0A299D431B) via SponsorRegistry",
         "quotaReservedLogFound": true,
         "sponsorLogs": [
           {
-            "kind": "QUOTA_SPONSORED",
-            "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+            "kind": "QUOTA_RESERVED",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
             "sender": "0x927674743b28ABa55cE842e9d8161BBdd125bA07",
-            "reservedWei": "91431000000000",
-            "reservedPros": "0.000091431",
-            "remainingWei": "9908569000000000",
-            "remainingPros": "0.009908569"
+            "nonce": "2",
+            "reservedWei": "534770000000000",
+            "reservedPros": "0.00053477",
+            "remainingWei": "9465230000000000",
+            "remainingPros": "0.00946523"
           }
         ],
-        "explanation": "0x53 sponsored tx succeeded (status 0x1). Payer 0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356 settled 0.000059255 PROS; sender PHRS delta = 0."
+        "explanation": "0x53 sponsored tx succeeded (status 0x1). Payer 0xfa219F1493D5ee63cEbC266327E40F0A299D431B settled 0.000034266 PROS; sender PHRS delta = 0."
       },
-      "faucetQuotaDeltaWei": "-91431000000000"
+      "challengeQuotaDeltaWei": "-534770000000000"
     }
   }
 }

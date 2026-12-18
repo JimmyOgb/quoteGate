@@ -206,18 +206,18 @@ async function main() {
     sender: addrA,
     to: ATLANTIC_CONTRACTS.referenceApp,
     data: run1Data,
-    payer: ATLANTIC_CONTRACTS.faucetSponsor,
+    payer: ATLANTIC_CONTRACTS.challengeSponsor,
     gasLimit: 900_000n,
   });
   console.log(`Preflight Bloat: ${preflightBloat.verdict} (${preflightBloat.reasonCode})`);
 
   // 3. Boundary 2: Account A Revert Burn Prevention (Preflight BLOCK vs --override-preflight On-Chain)
-  console.log('\n--- Boundary 2: Account A Revert Burn Prevention (FaucetSponsor) ---');
+  console.log('\n--- Boundary 2: Account A Revert Burn Prevention (ChallengeSponsor) ---');
   const preflightARevert = await preflight0x53({
     sender: addrA,
     to: ATLANTIC_CONTRACTS.referenceApp,
     data: run0Data,
-    payer: ATLANTIC_CONTRACTS.faucetSponsor,
+    payer: ATLANTIC_CONTRACTS.challengeSponsor,
   });
   console.log(`Preflight A run(0): ${preflightARevert.verdict} (${preflightARevert.reasonCode})`);
 
@@ -231,7 +231,7 @@ async function main() {
     to: ATLANTIC_CONTRACTS.referenceApp,
     value: 0n,
     data: run0Data,
-    payer: ATLANTIC_CONTRACTS.faucetSponsor,
+    payer: ATLANTIC_CONTRACTS.challengeSponsor,
     payerData: '0x',
   });
   const aAfter = await captureAccountSnapshot(rpc, addrA);
@@ -239,15 +239,15 @@ async function main() {
     senderBalanceBeforeWei: aBefore.balanceWei,
     senderBalanceAfterWei: aAfter.balanceWei,
   });
-  console.log(`Tx A (--override-preflight): ${txHashA} -> ${forensicsA.classification} | senderDelta=${forensicsA.senderDeltaPros} PROS | faucetDelta=${formatEther(aAfter.faucetSponsorRemainingWei - aBefore.faucetSponsorRemainingWei)} PROS`);
+  console.log(`Tx A (--override-preflight): ${txHashA} -> ${forensicsA.classification} | senderDelta=${forensicsA.senderDeltaPros} PROS | challengeDelta=${formatEther(aAfter.challengeSponsorRemainingWei - aBefore.challengeSponsorRemainingWei)} PROS`);
 
   // 4. Mandatory Account B Control Transaction (Clean ALLOW + On-Chain Success)
-  console.log('\n--- Mandatory Account B Control Tx (FaucetSponsor) ---');
+  console.log('\n--- Mandatory Account B Control Tx (ChallengeSponsor) ---');
   const preflightB = await preflight0x53({
     sender: addrB,
     to: ATLANTIC_CONTRACTS.referenceApp,
     data: run1Data,
-    payer: ATLANTIC_CONTRACTS.faucetSponsor,
+    payer: ATLANTIC_CONTRACTS.challengeSponsor,
   });
   console.log(`Preflight B run(1): ${preflightB.verdict} (${preflightB.reasonCode})`);
   if (preflightB.verdict !== 'ALLOW') {
@@ -264,7 +264,7 @@ async function main() {
     to: ATLANTIC_CONTRACTS.referenceApp,
     value: 0n,
     data: run1Data,
-    payer: ATLANTIC_CONTRACTS.faucetSponsor,
+    payer: ATLANTIC_CONTRACTS.challengeSponsor,
     payerData: '0x',
   });
   const bAfter = await captureAccountSnapshot(rpc, addrB);
@@ -272,7 +272,7 @@ async function main() {
     senderBalanceBeforeWei: bBefore.balanceWei,
     senderBalanceAfterWei: bAfter.balanceWei,
   });
-  console.log(`Tx B (Control): ${txHashB} -> ${forensicsB.classification} | senderDelta=${forensicsB.senderDeltaPros} PROS | faucetDelta=${formatEther(bAfter.faucetSponsorRemainingWei - bBefore.faucetSponsorRemainingWei)} PROS`);
+  console.log(`Tx B (Control): ${txHashB} -> ${forensicsB.classification} | senderDelta=${forensicsB.senderDeltaPros} PROS | challengeDelta=${formatEther(bAfter.challengeSponsorRemainingWei - bBefore.challengeSponsorRemainingWei)} PROS`);
 
   // 5. Final Snapshots
   const endBlock = BigInt(await rpc.call('eth_blockNumber', []));
@@ -311,14 +311,14 @@ async function main() {
         before: aBefore,
         after: aAfter,
         forensics: forensicsA,
-        faucetQuotaDeltaWei: aAfter.faucetSponsorRemainingWei - aBefore.faucetSponsorRemainingWei,
+        challengeQuotaDeltaWei: aAfter.challengeSponsorRemainingWei - aBefore.challengeSponsorRemainingWei,
       },
       control_accountB_success: {
         preflight: preflightB,
         before: bBefore,
         after: bAfter,
         forensics: forensicsB,
-        faucetQuotaDeltaWei: bAfter.faucetSponsorRemainingWei - bBefore.faucetSponsorRemainingWei,
+        challengeQuotaDeltaWei: bAfter.challengeSponsorRemainingWei - bBefore.challengeSponsorRemainingWei,
       },
     },
   };

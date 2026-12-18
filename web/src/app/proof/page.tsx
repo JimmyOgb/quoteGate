@@ -40,13 +40,13 @@ export default function ProofLedgerPage() {
       label: "Boundary 2: Account A Revert Burn (--override-preflight)",
       account: "Account A",
       data: evidence.boundaries.boundary2_accountA_revertBurn,
-      quotaDelta: "-0.00011 PROS (FaucetSponsor)",
+      quotaDelta: "-0.0011 PROS (ChallengeSponsor)",
     },
     {
       label: "Mandatory Account B Control Tx (run(1))",
       account: "Account B",
       data: evidence.boundaries.control_accountB_success,
-      quotaDelta: "-0.000091431 PROS (FaucetSponsor)",
+      quotaDelta: "-0.00053477 PROS (ChallengeSponsor)",
     },
   ];
 
@@ -86,8 +86,8 @@ export default function ProofLedgerPage() {
                 <th className="py-2 pr-4">Address</th>
                 <th className="py-2 pr-4">Initial PROS</th>
                 <th className="py-2 pr-4">Final PROS</th>
-                <th className="py-2 pr-4">Initial Faucet Quota</th>
-                <th className="py-2">Final Faucet Quota</th>
+                <th className="py-2 pr-4">Initial ChallengeSponsor</th>
+                <th className="py-2">Final ChallengeSponsor</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70 font-mono">
@@ -106,8 +106,8 @@ export default function ProofLedgerPage() {
                   </td>
                   <td className="py-2.5 pr-4">{a.init.balancePros}</td>
                   <td className="py-2.5 pr-4">{a.fin.balancePros}</td>
-                  <td className="py-2.5 pr-4">{a.init.faucetSponsorRemainingPros}</td>
-                  <td className="py-2.5 text-emerald-300">{a.fin.faucetSponsorRemainingPros}</td>
+                  <td className="py-2.5 pr-4">{a.init.challengeSponsorRemainingPros}</td>
+                  <td className="py-2.5 text-emerald-300">{a.fin.challengeSponsorRemainingPros}</td>
                 </tr>
               ))}
             </tbody>
