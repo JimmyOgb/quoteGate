@@ -99,6 +99,17 @@ All live proofs below were executed against **`ChallengeSponsor`** (`0xfa219F149
 | **Boundary 2: Revert Burn (`run(0)`)** | **A** | [`0x1d520616...8b6d4b`](https://atlantic.pharosscan.xyz/tx/0x1d52061616571da6debc5e40dbef752b3317ac6bd475edcc626562f4d68b6d4b) (`34904238`) | `0x0` · `QuotaReserved=true` | `0 PROS` (Sponsor paid `0.000034233`) | `-0.0011 PROS` (`110,000 * 10 gwei` burned) | `APPROVED_TARGET_REVERT_QUOTA_BURNED` |
 | **Mandatory Control Tx (`run(1)`)** | **B** | [`0x58fba7b1...0b1241`](https://atlantic.pharosscan.xyz/tx/0x58fba7b179f8f8ad8999bc696bc01f0b8e74e95aa47980001905417a450b1241) (`34904259`) | `0x1` · `QuotaReserved=true` | `0 PROS` (Sponsor paid `0.000034266`) | `-0.00053477 PROS` (`53,477 * 10 gwei` reserved) | `APPROVED_SUCCESS` |
 
+**`ChallengeSponsor.remainingBudgetWei` snapshots:** Initial @ Block `34904183` → A `20000000000000000`, B `10000000000000000`, C `0`. Final @ Block `34904264` → A `18900000000000000`, B `9465230000000000`, C `0`. Full table in [SUBMISSION_PROOF.md](./SUBMISSION_PROOF.md).
+
+> [!IMPORTANT]
+> **Expected Atlantic `v0.19.0` protocol behavior, not contract vulnerabilities.** Account A's reverted `run(0)` still burning quota, and Account C's declined `0x53` tx landing with `status = 0x0` and charging the sender gas, are both expected Pharos Atlantic `v0.19.0` sponsored-tx behavior. They are not bugs in `ChallengeSponsor`, `SponsorRegistry`, or `ReferenceApp`. QuotaGate makes them visible (forensics) and avoidable (preflight).
+
+### What `@quotagate/guard` Adds Beyond the Starter Kit
+- **Reusable 4-stage preflight SDK** (`preflight0x53`) that runs before signing.
+- **Machine-readable reason codes** (`TARGET_REVERT_WILL_BURN_QUOTA`, `GAS_LIMIT_BLOAT`, `INSUFFICIENT_SENDER_BUDGET`, `SPONSOR_POLICY_DECLINED`, …) and 3-layer receipt classifications.
+- **`SponsorRegistry` pool monitor** (`monitorSponsorPool` / `monitorAllKnownSponsors`).
+- **Wallet-free live web console** (`/app`, `/proof`) plus the `quotagate` CLI and a canonical `0x53` RLP signer.
+
 ---
 
 ## 4. 60-Second Judge Quick-Check & Reproduction Commands

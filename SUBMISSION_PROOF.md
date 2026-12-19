@@ -17,18 +17,19 @@
   - `FaucetSponsor`: `0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356` (`20 gwei` cap)
   - `ReferenceApp`: `0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983`
 
-| Account | Address | Initial Native PROS | Final Native PROS | Native Delta | Initial `ChallengeSponsor` Budget | Final `ChallengeSponsor` Budget | `ChallengeSponsor` Delta |
+| Account | Address | Initial Native PROS (Block `34904183`) | Final Native PROS (Block `34904264`) | Native Delta | Initial `ChallengeSponsor.remainingBudgetWei` (Block `34904183`) | Final `ChallengeSponsor.remainingBudgetWei` (Block `34904264`) | `ChallengeSponsor` Delta |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Account A** | `0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420` | `0.019979` | `0.019979` | `0 PROS` | `0.02 PROS` (`granted=true`) | `0.0189 PROS` | `-0.0011 PROS` |
-| **Account B** | `0x927674743b28ABa55cE842e9d8161BBdd125bA07` | `0.019979` | `0.019979` | `0 PROS` | `0.01 PROS` (`granted=true`) | `0.00946523 PROS` | `-0.00053477 PROS` |
-| **Account C** | `0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64` | `0.019950388` | `0.019921776` | `-0.000028612 PROS` | `0 PROS` (`granted=false`) | `0 PROS` | `0 PROS` |
+| **Account A** | `0xf19C2a0b57c1fe8D6Db8B49BB748EC8dfc79b420` | `0.019979` | `0.019979` | `0 PROS` | `20000000000000000` wei (`0.02 PROS`, `granted=true`) | `18900000000000000` wei (`0.0189 PROS`) | `-0.0011 PROS` |
+| **Account B** | `0x927674743b28ABa55cE842e9d8161BBdd125bA07` | `0.019979` | `0.019979` | `0 PROS` | `10000000000000000` wei (`0.01 PROS`, `granted=true`) | `9465230000000000` wei (`0.00946523 PROS`) | `-0.00053477 PROS` |
+| **Account C** | `0x0213AF6B94Edc83c6f6d4d7828BdB9dd248fee64` | `0.019950388` | `0.019921776` | `-0.000028612 PROS` | `0` wei (`granted=false`) | `0` wei | `0 PROS` |
 
 ---
 
 ## 2. Reproducible Commands
 
 ```bash
-# 1. Build & run deterministic unit tests for @quotagate/guard
+# 1. Install, build & run deterministic unit tests for @quotagate/guard
+npm install
 npm run build --workspace=@quotagate/guard
 npm test --workspace=@quotagate/guard
 
@@ -60,4 +61,19 @@ node scripts/verify-boundaries.mjs
 ### Key Takeaways Proven On-Chain
 1. **Why Stage 2 (`eth_call`) Matters:** On Pharos `0x53`, `ISponsor.willPay` runs *before* the target call and persists its state/log when it returns `true`. In Tx [`0x1d520616...8b6d4b`](https://atlantic.pharosscan.xyz/tx/0x1d52061616571da6debc5e40dbef752b3317ac6bd475edcc626562f4d68b6d4b), `ReferenceApp.run(0)` reverted with `ZeroInput()`, yet Account A's `ChallengeSponsor` budget was still debited by `0.0011 PROS` and the sponsor paid `0.000034233 PROS` in gas. `preflight0x53` blocks this **before signing** (`TARGET_REVERT_WILL_BURN_QUOTA`).
 2. **Why Stage 3 (`+20%` `gasLimit` Sizing) Matters:** `ChallengeSponsor` deducted `gasLimit * maxFeePerGas` (`110,000 * 10 gwei = 0.0011 PROS` for Tx A vs `53,477 * 10 gwei = 0.00053477 PROS` for Tx B) upfront, even though `gasUsed` was `34,266` (`0.000034266 PROS`). Tight `+20%` sizing prevents silent quota waste.
-3. **Why Account B Remains Unaffected:** Account B's clean control tx [`0x58fba7b1...0b1241`](https://atlantic.pharosscan.xyz/tx/0x58fba7b179f8f8ad8999bc696bc01f0b8e74e95aa47980001905417a450b1241) passed all 4 preflight stages (`ALLOW`) and executed on-chain with `status = 0x1` and `0 PROS` deducted from Account B.
+3. **Why Account B Remains Unaffected (Isolation):** Account B's clean control tx [`0x58fba7b1...0b1241`](https://atlantic.pharosscan.xyz/tx/0x58fba7b179f8f8ad8999bc696bc01f0b8e74e95aa47980001905417a450b1241) passed all 4 preflight stages (`ALLOW`) and executed on-chain with `status = 0x1` and `0 PROS` deducted from Account B's native balance.
+
+> [!IMPORTANT]
+> **Expected Atlantic `v0.19.0` protocol behavior — not contract vulnerabilities.** Account A's target revert still burning `ChallengeSponsor` quota (`willPay` state persists when the target call reverts) and Account C's declined `0x53` tx landing with `status = 0x0` and charging the **sender** for gas are both documented, expected behaviors of the Pharos Atlantic `v0.19.0` sponsored-transaction protocol. They are not bugs in `ChallengeSponsor`, `SponsorRegistry`, or `ReferenceApp`. QuotaGate's job is to make these behaviors visible and avoidable: Stage 2 blocks doomed calls before signing, and the 3-layer forensics attributes who paid after inclusion.
+
+---
+
+## 4. What `@quotagate/guard` Adds Beyond the Starter Kit
+
+The starter kit supplies the deployed `SponsorRegistry`, sponsors, and `ReferenceApp`. QuotaGate adds new code on top:
+
+1. **Reusable 4-stage preflight SDK** (`packages/guard/src/preflight.ts`, `preflight0x53`): pool health → target revert `eth_call` → `+20%` `gasLimit` sizing & budget check → sponsor policy preview, all before signing.
+2. **Machine-readable reason codes**: `SENDER_NOT_ACTIVATED`, `POOL_BELOW_WATER_LEVEL`, `SPONSOR_EXIT_PENDING`, `GAS_PRICE_EXCEEDS_SPONSOR_CAP`, `TARGET_REVERT_WILL_BURN_QUOTA`, `GAS_LIMIT_BLOAT`, `INSUFFICIENT_SENDER_BUDGET`, `SPONSOR_POLICY_DECLINED`, plus receipt classifications (`APPROVED_SUCCESS`, `APPROVED_TARGET_REVERT_QUOTA_BURNED`, `SPONSOR_DECLINED_SENDER_PAID`, `REJECTED_BEFORE_INCLUSION`) from `inspect0x53Receipt`.
+3. **`SponsorRegistry` pool monitor** (`packages/guard/src/monitor.ts`, `monitorSponsorPool` / `monitorAllKnownSponsors`): locked PROS, `maxGasPrice`, pending withdrawal exits, and water-level health.
+4. **Wallet-free live web console** ([quotagate-nu.vercel.app](https://quotagate-nu.vercel.app) `/app`, `/proof`) backed by `/api/guard/preflight`, `/api/guard/inspect`, and `/api/guard/monitor`, so no wallet or keys are needed to evaluate it.
+5. **`quotagate` CLI** (`monitor`, `preflight`, `inspect`) and a canonical `0x53` RLP signer (`sign0x53Transaction`) with deterministic unit tests.
